@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Ladybug Security - Home{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>🐞 Ladybug Security</h1>
+        <p class="hero-subtitle">Learn JWT vulnerabilities through interactive labs</p>
+        <div class="hero-buttons">
+            {% if user %}
+                <a href="{{ url_for('feed') }}" class="btn-primary">Browse Articles</a>
+                <a href="{{ url_for('jwt_lab') }}" class="btn-secondary">JWT Lab</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn-primary">Get Started</a>
+                <a href="{{ url_for('feed') }}" class="btn-secondary">Browse as Guest</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="{{ url_for('static', filename='images/hero-bg.svg') }}" alt="Ladybug Hero">
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>JWT Analysis</h3>
+        <p>Analyze JWT tokens and discover vulnerabilities like weak secrets and algorithm confusion.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🛠️</div>
+        <h3>Token Forging</h3>
+        <p>Learn how attackers can forge JWT tokens once they discover a weak secret.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Educational Content</h3>
+        <p>Understand JWT security best practices and common attack vectors.</p>
+    </div>
+</div>
+
+<div class="recent-articles">
+    <h2>Recent Articles</h2>
+    <div class="articles-grid">
+        {% for article in articles %}
+            <div class="article-card">
+                <div class="article-meta">
+                    <span class="article-tag">{{ article.tag }}</span>
+                    <span class="article-category">{{ article.category }}</span>
+                </div>
+                <h3><a href="{{ url_for('article', article_id=article.id) }}">{{ article.title }}</a></h3>
+                <p class="article-summary">{{ article.summary[:150] }}{% if article.summary|length > 150 %}...{% endif %}</p>
+                <div class="article-footer">
+                    <span class="article-author">✍️ {{ article.author }}</span>
+                    <span class="article-date">📅 {{ article.date }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="view-all">
+        <a href="{{ url_for('feed') }}" class="btn-secondary">View All Articles →</a>
+    </div>
+</div>
+{% endblock %}

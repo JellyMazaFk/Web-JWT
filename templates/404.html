@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Not Found{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-content">
+        <div class="error-icon">🐞</div>
+        <h1>404</h1>
+        <h2>Page Not Found</h2>
+        <p>The page you're looking for seems to have flown away!</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn-primary">Go Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

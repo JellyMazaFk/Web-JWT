@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}JWT Lab - Ladybug Security{% endblock %}
+
+{% block extra_css %}
+<style>
+    .jwt-lab-container { max-width: 1400px; margin: 0 auto; }
+    .lab-header { background: linear-gradient(135deg, #ff3366, #ff6b6b); padding: 30px; border-radius: 15px; color: white; margin-bottom: 30px; }
+    .lab-header h1 { font-size: 2.5em; margin: 0; }
+    .lab-header .subtitle { font-size: 1.1em; opacity: 0.9; margin-top: 10px; }
+    .jwt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .jwt-card { background: rgba(255,255,255,0.95); border-radius: 15px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #ff3366; }
+    .jwt-card h3 { color: #2d3436; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+    .secret-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+    .secret-tag { background: #f1f2f6; padding: 5px 15px; border-radius: 20px; font-family: monospace; font-size: 0.85em; border: 2px solid #e1e8ed; }
+    .secret-tag.weak { border-color: #ff6b6b; background: #ffe0e0; }
+    .analysis-result { padding: 10px 15px; margin: 8px 0; border-radius: 8px; border-left: 4px solid; }
+    .analysis-result.critical { background: #ffe0e0; border-color: #ff3366; }
+    .analysis-result.success { background: #d4edda; border-color: #28a745; }
+    .analysis-result.warning { background: #fff3cd; border-color: #ffc107; }
+    .analysis-result.info { background: #d1ecf1; border-color: #17a2b8; }
+    .analysis-result.error { background: #f8d7da; border-color: #dc3545; }
+    .token-display { background: #2d3436; color: #dfe6e9; padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.8em; word-break: break-all; margin: 10px 0; }
+    .btn-ladybug { background: linear-gradient(135deg, #ff3366, #ff6b6b); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-size: 1em; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-ladybug:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,51,102,0.3); }
+    textarea, input[type="text"], select { width: 100%; padding: 12px; border: 2px solid #e1e8ed; border-radius: 10px; font-family: monospace; font-size: 0.9em; transition: all 0.3s; }
+    textarea:focus, input[type="text"]:focus, select:focus { border-color: #ff3366; outline: none; box-shadow: 0 0 0 3px rgba(255,51,102,0.1); }
+    .results-area { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; min-height: 100px; font-family: monospace; font-size: 0.9em; white-space: pre-wrap; }
+    .header-info { font-size: 0.9em; background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin-top: 15px; }
+    .header-info .warning { color: #ffeaa7; }
+    @media (max-width: 768px) { .jwt-grid { grid-template-columns: 1fr; } }
+    
+    .forge-section { margin-top: 20px; padding-top: 20px; border-top: 2px solid #f1f2f6; }
+    .forge-section h4 { margin: 0 0 15px 0; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jwt-lab-container">
+    <div class="lab-header">
+        <h1>🐞 JWT Analysis Laboratory</h1>
+        <div class="subtitle">Explore JWT vulnerabilities: weak secrets, algorithm confusion, and token forgery</div>
+        <div class="header-info">
+            <span class="warning">⚠️ Educational purpose only. Never use weak secrets in production!</span>
+        </div>
+    </div>
+
+    <div class="jwt-grid">
+        <div class="jwt-card">
+            <h3>🔍 JWT Token Analyzer</h3>
+            <p>Paste a JWT token to analyze its structure and security</p>
+            
+            <form id="analyzeForm">
+                <textarea id="tokenInput" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+                <br><br>
+                <button type="submit" class="btn-ladybug">Analyze Token</button>
+            </form>
+            
+            <div id="analyzeResults" class="results-area">Token analysis results will appear here...</div>
+        </div>
+
+        <div class="jwt-card">
+            <h3>🔐 Weak Secrets Database</h3>
+            <p>Common weak secrets that should never be used in JWT:</p>
+            <div class="secret-list">
+                {% for secret in weak_secrets %}
+                    <span class="secret-tag weak">{{ secret }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="forge-section">
+                <h4>🛠️ Token Forging Lab</h4>
+                <p>If you found a weak secret, try forging a token to escalate privileges!</p>
+                
+                <form id="forgeForm">
+                    <input type="text" id="forgeToken" placeholder="Enter JWT token to forge" style="margin-bottom: 10px;">
+                    <div class="form-row">
+                        <input type="text" id="forgeSecret" placeholder="Weak secret (e.g., secret)">
+                        <select id="forgeRole">
+                            <option value="user">user</option>
+                            <option value="editor">editor</option>
+                            <option value="admin" selected>admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-ladybug">Forge Token</button>
+                </form>
+                
+                <div id="forgeResults" class="results-area" style="margin-top: 10px;">Forged token will appear here...</div>
+            </div>
+            
+            <div class="forge-section">
+                <h4>🎯 Generate Weak Token</h4>
+                <form id="generateForm">
+                    <div class="form-row">
+                        <input type="text" id="genSecret" placeholder="Secret (e.g., secret)" value="secret">
+                        <select id="genRole">
+                            <option value="user">user</option>
+                            <option value="editor">editor</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-ladybug">Generate Weak Token</button>
+                </form>
+                <div id="generateResults" class="results-area" style="margin-top: 10px;">Generated token will appear here...</div>
+            </div>
+        </div>
+
+        <div class="jwt-card" style="grid-column: 1 / -1;">
+            <h3>📚 Understanding JWT Vulnerabilities</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4 style="color: #ff3366;">Weak Secret (HS256)</h4>
+                    <p style="font-size: 0.9em; color: #636e72;">When using HMAC-SHA256 (HS256), the secret is the only thing protecting the token. If the secret is weak, attackers can brute-force it.</p>
+                </div>
+                <div>
+                    <h4 style="color: #ff3366;">Algorithm Confusion</h4>
+                    <p style="font-size: 0.9em; color: #636e72;">Some JWT libraries allow "none" algorithm or automatic algorithm detection. Attackers can change the algorithm to "none" or use HS256 with a public key from RS256 tokens.</p>
+                </div>
+                <div>
+                    <h4 style="color: #ff3366;">Token Forgery</h4>
+                    <p style="font-size: 0.9em; color: #636e72;">Once you have the secret, you can create or modify any token. This allows privilege escalation, impersonation, and unauthorized access.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="jwt-card" style="margin-top: 20px; background: #f8f9fa;">
+        <h3>🔑 Your Current Session Token</h3>
+        <div class="token-display">{{ token }}</div>
+        <p style="font-size: 0.85em; color: #636e72;">Try copying this token and pasting it into the analyzer above!</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Analyze form
+    document.getElementById('analyzeForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) {
+            document.getElementById('analyzeResults').innerHTML = 
+                '<span style="color: #ff3366;">⚠️ Please enter a JWT token</span>';
+            return;
+        }
+        
+        const resultsDiv = document.getElementById('analyzeResults');
+        resultsDiv.innerHTML = '🔍 Analyzing token...';
+        
+        try {
+            const response = await fetch('/jwt-analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `token=${encodeURIComponent(token)}`
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${data.error}</span>`;
+                return;
+            }
+            
+            let html = '';
+            html += `<div style="margin-bottom: 10px;"><strong>Header:</strong> ${JSON.stringify(data.header, null, 2)}</div>`;
+            html += `<div style="margin-bottom: 10px;"><strong>Payload:</strong> ${JSON.stringify(data.payload, null, 2)}</div>`;
+            html += `<div style="margin-bottom: 10px;"><strong>Algorithm:</strong> ${data.alg}</div>`;
+            
+            if (data.analysis && data.analysis.length > 0) {
+                html += '<div style="margin-top: 15px;"><strong>Analysis:</strong></div>';
+                data.analysis.forEach(item => {
+                    html += `<div class="analysis-result ${item.severity}">${item.message}</div>`;
+                });
+            }
+            
+            if (data.is_weak) {
+                html += `<div class="analysis-result critical">🔴 CRITICAL: Weak secret found! The token is using HS256 with secret: "${data.weak_secret}"</div>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        } catch (error) {
+            resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${error.message}</span>`;
+        }
+    });
+    
+    // Forge form
+    document.getElementById('forgeForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const token = document.getElementById('forgeToken').value.trim();
+        const secret = document.getElementById('forgeSecret').value.trim();
+        const role = document.getElementById('forgeRole').value;
+        
+        if (!token || !secret) {
+            document.getElementById('forgeResults').innerHTML = 
+                '<span style="color: #ff3366;">⚠️ Please enter both token and secret</span>';
+            return;
+        }
+        
+        const resultsDiv = document.getElementById('forgeResults');
+        resultsDiv.innerHTML = '🔨 Forging token...';
+        
+        try {
+            const response = await fetch('/jwt-forge', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `token=${encodeURIComponent(token)}&secret=${encodeURIComponent(secret)}&new_role=${encodeURIComponent(role)}`
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${data.error}</span>`;
+                return;
+            }
+            
+            let html = `<div style="color: #28a745; font-weight: bold;">✅ ${data.message}</div>`;
+            html += `<div style="margin-top: 10px;"><strong>Original:</strong><br>${data.original_token}</div>`;
+            html += `<div style="margin-top: 10px; background: #2d3436; color: #dfe6e9; padding: 10px; border-radius: 5px; word-break: break-all;">
+                <strong style="color: #ff3366;">🔑 FORGED TOKEN:</strong><br>${data.forged_token}
+            </div>`;
+            html += `<div style="margin-top: 10px; font-size: 0.9em; color: #636e72;">
+                <strong>Modified Payload:</strong> ${JSON.stringify(data.modified_payload, null, 2)}
+            </div>`;
+            
+            resultsDiv.innerHTML = html;
+        } catch (error) {
+            resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${error.message}</span>`;
+        }
+    });
+    
+    // Generate weak token
+    document.getElementById('generateForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const secret = document.getElementById('genSecret').value.trim();
+        const role = document.getElementById('genRole').value;
+        
+        if (!secret) {
+            document.getElementById('generateResults').innerHTML = 
+                '<span style="color: #ff3366;">⚠️ Please enter a secret</span>';
+            return;
+        }
+        
+        const resultsDiv = document.getElementById('generateResults');
+        resultsDiv.innerHTML = '🎯 Generating token...';
+        
+        try {
+            const response = await fetch('/jwt-generate-weak', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `secret=${encodeURIComponent(secret)}&role=${encodeURIComponent(role)}`
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${data.error}</span>`;
+                return;
+            }
+            
+            let html = `<div style="color: #28a745; font-weight: bold;">✅ Token generated!</div>`;
+            html += `<div style="margin-top: 10px;"><strong>Algorithm:</strong> ${data.algorithm}</div>`;
+            html += `<div style="margin-top: 10px;"><strong>Secret:</strong> ${data.secret}</div>`;
+            html += `<div style="margin-top: 10px; background: #2d3436; color: #dfe6e9; padding: 10px; border-radius: 5px; word-break: break-all;">
+                <strong style="color: #ff3366;">🔑 TOKEN:</strong><br>${data.token}
+            </div>`;
+            
+            resultsDiv.innerHTML = html;
+        } catch (error) {
+            resultsDiv.innerHTML = `<span style="color: #ff3366;">❌ Error: ${error.message}</span>`;
+        }
+    });
+});
+</script>
+{% endblock %}

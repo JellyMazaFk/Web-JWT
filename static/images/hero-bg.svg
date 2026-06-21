@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f5f7fa" rx="20"/>
+  <circle cx="200" cy="150" r="80" fill="#ff3366" opacity="0.1"/>
+  <circle cx="200" cy="150" r="60" fill="#ff3366" opacity="0.2"/>
+  <circle cx="200" cy="150" r="40" fill="#ff3366" opacity="0.3"/>
+  <circle cx="200" cy="150" r="20" fill="#ff3366" opacity="0.5"/>
+  <circle cx="200" cy="150" r="10" fill="#ff3366"/>
+  <circle cx="170" cy="130" r="6" fill="#ff6b6b" opacity="0.6"/>
+  <circle cx="230" cy="130" r="6" fill="#ff6b6b" opacity="0.6"/>
+  <circle cx="170" cy="170" r="6" fill="#ff6b6b" opacity="0.6"/>
+  <circle cx="230" cy="170" r="6" fill="#ff6b6b" opacity="0.6"/>
+  <text x="200" y="220" text-anchor="middle" font-size="24" font-weight="700" fill="#2d3436">🐞</text>
+  <text x="200" y="250" text-anchor="middle" font-size="14" fill="#636e72">JWT Security Lab</text>
+</svg>

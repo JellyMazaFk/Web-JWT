@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - Ladybug Security{% endblock %}
+
+{% block content %}
+<article class="article-full">
+    <div class="article-header">
+        <div class="article-meta">
+            <span class="article-tag">{{ article.tag }}</span>
+            <span class="article-category">{{ article.category }}</span>
+        </div>
+        <h1>{{ article.title }}</h1>
+        <div class="article-byline">
+            <span class="article-author">✍️ {{ article.author }}</span>
+            <span class="article-date">📅 {{ article.date }}</span>
+        </div>
+    </div>
+    
+    <div class="article-content">
+        <p class="article-summary-full">{{ article.summary }}</p>
+        <div class="article-body">
+            {{ article.content|safe }}
+        </div>
+    </div>
+</article>
+
+{% if other_articles %}
+    <div class="related-articles">
+        <h3>You might also like</h3>
+        <div class="articles-grid">
+            {% for art in other_articles %}
+                <div class="article-card mini">
+                    <h4><a href="{{ url_for('article', article_id=art.id) }}">{{ art.title }}</a></h4>
+                    <div class="article-meta">
+                        <span class="article-tag">{{ art.tag }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

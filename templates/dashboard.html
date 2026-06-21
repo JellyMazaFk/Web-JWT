@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Ladybug Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>📊 Admin Dashboard</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ users|length }}</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ articles|length }}</span>
+            <span class="stat-label">Total Articles</span>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <h2>Users</h2>
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.name }}</td>
+                        <td><span class="role-tag {{ u.role }}">{{ u.role }}</span></td>
+                        <td>{{ u.joined }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="dashboard-section">
+        <h2>Articles</h2>
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Tag</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for art in articles %}
+                    <tr>
+                        <td>{{ art.id }}</td>
+                        <td><a href="{{ url_for('article', article_id=art.id) }}">{{ art.title }}</a></td>
+                        <td>{{ art.author }}</td>
+                        <td><span class="tag-pill">{{ art.tag }}</span></td>
+                        <td>{{ art.date }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
